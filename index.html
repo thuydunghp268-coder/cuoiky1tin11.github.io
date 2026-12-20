@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Game Show Tin Học 11 - Cuối Học Kì I</title>
+<style>
+  :root {
+    --bg1: #0f172a;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-2: #0284c7;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #134e4a 0%, var(--bg1) 62%);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+  }
+  .app {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    padding: 16px 18px;
+  }
+  .topbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    opacity: 0.96;
+  }
+  .badge {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .progress-wrap {
+    margin-top: 10px;
+    height: 8px;
+    background: rgba(255,255,255,0.22);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #fde047;
+    transition: width 0.3s ease;
+  }
+  .body { padding: 18px; flex: 1; }
+  h1 { margin: 6px 0 6px; font-size: 21px; line-height: 1.25; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  .field input:focus, textarea:focus { border-color: var(--primary); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.2s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+  }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 15px;
+    line-height: 1.38;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: #14532d; }
+  .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: #7f1d1d; }
+  .tf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+  }
+  .tf-text { font-size: 14px; line-height: 1.38; flex: 1; font-weight: 600; }
+  .tf-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .tf-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tf-btn.active-t { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .tf-btn.active-f { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); color: #14532d; }
+  .feedback.bad { background: var(--bad-bg); color: #7f1d1d; }
+  .footer-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .score-box {
+    text-align: center;
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .score-num { font-size: 40px; font-weight: 900; color: var(--primary); }
+  .code-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 10px 0;
+  }
+  .muted-note { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-row">
+      <span><strong>GAME SHOW TIN HỌC 11</strong> • HK I</span>
+      <span class="badge" id="hudScore">0 điểm</span>
+    </div>
+    <div class="topbar-row" style="margin-top:6px;">
+      <span id="hudStep">Sẵn sàng</span>
+      <span id="hudTimer">⏱ --</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <div id="screenStart">
+      <h1>Chinh phục Tin học 11 🎬</h1>
+      <p class="sub">Gồm 25 câu trắc nghiệm, 6 câu Đúng/Sai và 1 câu tự luận dự án video Hải Phòng (giữ nguyên theo đề). Có âm thanh &amp; Combo.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpName">Họ và tên</label>
+          <input id="inpName" type="text" placeholder="Ví dụ: Trần Minh Quân">
+        </div>
+        <div class="field">
+          <label for="inpClass">Lớp</label>
+          <input id="inpClass" type="text" value="11B3">
+        </div>
+      </div>
+      <div class="field">
+        <label for="selMode">Chế độ chơi</label>
+        <select id="selMode">
+          <option value="timed">Đua tốc độ (30s / câu trắc nghiệm, có thưởng combo)</option>
+          <option value="practice">Tự luyện thoải mái (không giới hạn thời gian)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btnStart">Bắt đầu Game Show</button>
+    </div>
+
+    <!-- MÀN HÌNH CÂU HỎI -->
+    <div id="screenQuiz" class="hidden">
+      <div class="q-meta">
+        <span id="qPart">PHẦN I</span>
+        <span id="qCombo">🔥 Combo: 0</span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div id="qContent"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <div class="footer-nav">
+        <button class="btn btn-secondary hidden" id="btnSubmitTF">Chốt đáp án</button>
+        <button class="btn btn-primary hidden" id="btnNext">Câu tiếp theo →</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH TỰ LUẬN (GIỮ NGUYÊN THEO ĐỀ) -->
+    <div id="screenEssay" class="hidden">
+      <div class="q-meta">
+        <span>PHẦN III • TỰ LUẬN (2,0 ĐIỂM)</span>
+        <span id="essayPts">Dự án Hải Phòng</span>
+      </div>
+      <div class="q-text" style="font-size:15px;">
+        Câu 21 (2,0 điểm): Đóng vai học sinh tham gia dự án thiết kế video quảng bá danh lam thắng cảnh / di tích lịch sử quê hương <strong>Hải Phòng</strong>. Hãy trình bày:
+        <br>1. Tên &amp; vai trò ít nhất 02 phần mềm/công cụ chính (0,5đ).
+        <br>2. Các bước xử lý ảnh trong GIMP để tách nền &amp; tạo nền trong suốt (0,75đ).
+        <br>3. Các bước biên tập video trên Timeline, chèn Title, nhạc nền &amp; xuất .mp4 (0,75đ).
+      </div>
+      <div class="field">
+        <label for="essayText">Bài làm tự luận của em:</label>
+        <textarea id="essayText" rows="8" placeholder="1. Phần mềm chính: ...&#10;2. Các bước trong GIMP: ...&#10;3. Các bước trên Timeline: ..."></textarea>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-secondary" id="btnSampleEssay">Chèn dàn ý mẫu</button>
+        <button class="btn btn-ok" id="btnCheckEssay">Tự chấm sơ bộ (2,0đ)</button>
+      </div>
+      <div class="feedback" id="essayFeedback"></div>
+      <button class="btn btn-primary hidden" id="btnFinish">Xem tổng kết &amp; xuất kết quả</button>
+    </div>
+
+    <!-- MÀN HÌNH TỔNG KẾT -->
+    <div id="screenResult" class="hidden">
+      <h1>Hoàn thành Game Show! 🏆</h1>
+      <div class="score-box">
+        <div class="muted-note" id="resStudent"></div>
+        <div class="score-num" id="resScore">0 / 10</div>
+        <div id="resRank" style="font-weight:700; margin-top:4px;"></div>
+      </div>
+      <div class="field">
+        <label>Mã nộp bài (chụp màn hình hoặc sao chép gửi GV):</label>
+        <div class="code-box" id="resSummary"></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-secondary" id="btnCopy">Sao chép kết quả</button>
+        <button class="btn btn-primary" id="btnRestart">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let audioCtx = null;
+function playTone(type) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type === 'ok') {
+      o.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+      o.frequency.setValueAtTime(880, audioCtx.currentTime + 0.09);
+    } else {
+      o.frequency.setValueAtTime(220, audioCtx.currentTime);
+      o.frequency.linearRampToValueAtTime(140, audioCtx.currentTime + 0.18);
+    }
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+    o.start(); o.stop(audioCtx.currentTime + 0.26);
+  } catch (e) {}
+}
+
+const MCQ = [
+  {q:"Câu 1 (NB): Hệ điều hành là phần mềm nào dưới đây?", opts:["A. Phần mềm ứng dụng.","B. Phần mềm hệ thống quản lý toàn bộ tài nguyên phần cứng và phần mềm của máy tính.","C. Phần mềm tiện ích diệt virus.","D. Phần mềm soạn thảo văn bản."], ans:1, exp:"Hệ điều hành là phần mềm hệ thống điều phối phần cứng và phần mềm."},
+  {q:"Câu 2 (NB): Hệ điều hành nào sau đây phổ biến trên thiết bị di động (smartphone)?", opts:["A. Windows 11.","B. Linux Ubuntu.","C. Android.","D. macOS."], ans:2, exp:"Android và iOS là hệ điều hành phổ biến trên điện thoại thông minh."},
+  {q:"Câu 3 (TH): Máy chạy chậm, mở ứng dụng lâu, hay đơ do thiếu bộ nhớ tạm thời khi mở nhiều tab, nên nâng cấp gì?", opts:["A. Nâng cấp ổ cứng HDD sang SSD và tăng dung lượng RAM.","B. Thay đổi card màn hình rời chuyên dụng.","C. Thay đổi vỏ máy tính (Case) và nguồn điện.","D. Nâng cấp tốc độ quạt tản nhiệt CPU."], ans:0, exp:"Tăng RAM và chuyển sang SSD cải thiện rõ rệt tốc độ đa nhiệm và truy xuất."},
+  {q:"Câu 4 (NB): Dịch vụ lưu trữ trực tuyến nào sau đây là của hãng Google?", opts:["A. OneDrive.","B. Dropbox.","C. Google Drive.","D. iCloud."], ans:2, exp:"Google Drive thuộc hệ sinh thái Google."},
+  {q:"Câu 5 (NB): Khi muốn tìm kiếm chính xác một cụm từ trên Google, ta đặt cụm từ đó trong dấu nào?", opts:["A. Dấu ngoặc kép (\"...\").","B. Dấu ngoặc nhọn ({...}).","C. Dấu ngoặc vuông ([...]).","D. Dấu nháy đơn ('...')."], ans:0, exp:"Dấu ngoặc kép yêu cầu tìm đúng cụm từ theo thứ tự."},
+  {q:"Câu 6 (TH): Chia sẻ tệp trên Google Drive chỉ cho xem và bình luận, không sửa/xóa thì chọn quyền nào?", opts:["A. Editor (Người chỉnh sửa).","B. Viewer (Người xem).","C. Commenter (Người nhận xét).","D. Owner (Chủ sở hữu)."], ans:2, exp:"Commenter cho phép xem và nhận xét nhưng không sửa trực tiếp nội dung."},
+  {q:"Câu 7 (NB): Biện pháp nào giúp bảo vệ tài khoản cá nhân trên không gian mạng an toàn nhất?", opts:["A. Dùng mật khẩu đơn giản như ngày sinh hoặc 123456.","B. Kích hoạt xác thực hai yếu tố (2FA) và dùng mật khẩu mạnh.","C. Lưu mật khẩu ra giấy dán màn hình.","D. Chia sẻ mật khẩu cho bạn thân."], ans:1, exp:"Mật khẩu mạnh kết hợp 2FA là chuẩn bảo vệ cơ bản hiệu quả."},
+  {q:"Câu 8 (TH): Dấu hiệu rõ nhất của email lừa đảo (phishing) nhằm chiếm đoạt tài khoản ngân hàng là gì?", opts:["A. Email thông báo lịch học từ GVCN.","B. Email từ ngân hàng yêu cầu nhấp vào đường liên kết lạ để xác thực khẩn cấp.","C. Email chúc mừng sinh nhật từ trường.","D. Thư trao đổi bài tập nhóm."], ans:1, exp:"Kịch bản phishing thường tạo áp lực khẩn cấp kèm liên kết giả mạo."},
+  {q:"Câu 9 (NB): Trong GIMP, thao tác nào dùng để cắt bỏ phần viền thừa của bức ảnh?", opts:["A. Scale Tool.","B. Crop Tool.","C. Rotate Tool.","D. Bucket Fill Tool."], ans:1, exp:"Crop Tool dùng để xén/cắt khung ảnh."},
+  {q:"Câu 10 (NB): Công cụ nào trong GIMP tạo vùng chọn hình chữ nhật hoặc hình vuông?", opts:["A. Ellipse Select Tool.","B. Rectangle Select Tool.","C. Free Select Tool.","D. Fuzzy Select Tool."], ans:1, exp:"Rectangle Select Tool tạo vùng chọn chữ nhật/vuông."},
+  {q:"Câu 11 (TH): Tách đối tượng nền đơn giản trong GIMP bằng cách chọn vùng màu tương tự quanh điểm nhấp dùng công cụ gì?", opts:["A. Fuzzy Select Tool (Cây đũa thần).","B. Measure Tool.","C. Text Tool.","D. Zoom Tool."], ans:0, exp:"Fuzzy Select Tool chọn các điểm ảnh lân cận có màu tương đồng."},
+  {q:"Câu 12 (VD): Xuất ảnh động GIF 3 lớp trong GIMP để lặp lại liên tục trên trình duyệt, cần chọn gì?", opts:["A. Chỉ chọn 'As animation'.","B. Chọn 'As animation' và đánh dấu 'Loop forever'.","C. Chọn 'Crop to fit' và 'Flatten image'.","D. Đặt delay bằng 0."], ans:1, exp:"Loop forever giúp GIF phát lặp đi lặp lại không ngừng."},
+  {q:"Câu 13 (VD): Lớp ảnh phía trên che mất chi tiết quan trọng của lớp dưới trong GIMP, khắc phục thế nào?", opts:["A. Xóa luôn lớp phía dưới.","B. Thay đổi thứ tự các lớp (Layer) trong bảng Layers (đưa lớp cần hiện lên trên).","C. Tô đen lớp trên.","D. Giảm kích thước toàn cục."], ans:1, exp:"Sắp xếp lại thứ tự Layer quyết định lớp nào hiển thị ưu tiên."},
+  {q:"Câu 14 (VD): Trước khi tách nền cho nền trở thành trong suốt trong GIMP, thao tác bắt buộc đầu tiên là gì?", opts:["A. Merge Down.","B. Thêm kênh độ trong suốt bằng Add Alpha Channel.","C. Chuyển sang Grayscale.","D. Lưu .jpg."], ans:1, exp:"Add Alpha Channel tạo kênh trong suốt (JPEG không hỗ trợ độ trong suốt)."},
+  {q:"Câu 15 (NB): Trong phần mềm làm phim, khu vực hiển thị các rãnh (Track) theo thời gian gọi là gì?", opts:["A. Preview Window.","B. Timeline (Trục thời gian).","C. Media Library.","D. Toolbar."], ans:1, exp:"Timeline quản lý video, âm thanh và chữ theo mốc thời gian."},
+  {q:"Câu 16 (VD): Để kết nối mượt mà giữa hai đoạn video clip khác nhau, ta sử dụng tính năng gì?", opts:["A. Thêm hiệu ứng chuyển cảnh (Transitions).","B. Tăng tốc độ tua nhanh.","C. Cắt bỏ toàn bộ âm thanh nền.","D. Chèn tiêu đề lớn."], ans:0, exp:"Transitions làm mềm chuyển tiếp giữa các phân cảnh."},
+  {q:"Câu 17 (TH): Để tìm tài liệu định dạng Word (.docx) trên Google, ta dùng cú pháp nào?", opts:["A. filetype:docx","B. format:doc","C. type:word","D. ext:office"], ans:0, exp:"Toán tử filetype:docx lọc kết quả theo định dạng tệp."},
+  {q:"Câu 18 (NB): Định dạng tệp gốc mặc định của GIMP để lưu đầy đủ Layer và vùng chọn là gì?", opts:["A. .xcf","B. .mp3","C. .exe","D. .docx"], ans:0, exp:".xcf là định dạng làm việc chuẩn của GIMP."},
+  {q:"Câu 19 (TH): Khi xuất video hoàn chỉnh để chia sẻ lên YouTube hoặc gửi bạn bè, định dạng tối ưu nhất là gì?", opts:["A. .mp4","B. .wav","C. .bmp","D. .txt"], ans:0, exp:".mp4 (H.264/AAC) tương thích rộng và nén hiệu quả."},
+  {q:"Câu 20 (NB): Trong GIMP, công cụ nào dùng để phóng to/thu nhỏ kích thước lớp ảnh hoặc vùng chọn?", opts:["A. Scale Tool.","B. Eraser Tool.","C. Color Picker.","D. Text Tool."], ans:0, exp:"Scale Tool thay đổi kích thước đối tượng/lớp."},
+  {q:"Câu 21 (TH): Phím tắt phổ biến để hoàn tác (Undo) thao tác vừa làm trong GIMP và hầu hết phần mềm là gì?", opts:["A. Ctrl + Z","B. Ctrl + X","C. Ctrl + P","D. Alt + F4"], ans:0, exp:"Ctrl + Z quay lại bước trước đó."},
+  {q:"Câu 22 (NB): Trong biên tập video, rãnh (Track) dành riêng cho nhạc nền hoặc thuyết minh là gì?", opts:["A. Audio Track.","B. Ruler.","C. Status Bar.","D. Color Palette."], ans:0, exp:"Audio Track chứa các lớp âm thanh."},
+  {q:"Câu 23 (TH): Hành động nào thể hiện trách nhiệm số khi sử dụng ảnh tư liệu làm video quảng bá?", opts:["A. Sử dụng nguồn ảnh hợp lệ, ghi nguồn/tác giả nếu cần.","B. Tải bừa ảnh có watermark thương hiệu khác gắn lên dự án.","C. Chia sẻ thông tin cá nhân của người khác công khai.","D. Tắt tường lửa để tải file lạ."], ans:0, exp:"Tôn trọng bản quyền và an toàn dữ liệu là yêu cầu của Tin học ứng dụng."},
+  {q:"Câu 24 (VD): Sau khi tách nền di tích trong GIMP, cần xuất sang định dạng nào để giữ nền trong suốt đưa vào video?", opts:["A. .png","B. .jpg","C. .bmp","D. .rtf"], ans:0, exp:"PNG giữ được kênh alpha trong suốt khi ghép vào video."},
+  {q:"Câu 25 (TH): Cửa sổ Preview Window trong phần mềm làm phim có chức năng chính là gì?", opts:["A. Xem trước sản phẩm video đang dựng.","B. Cài đặt driver máy in.","C. Định dạng ổ cứng.","D. Quản lý mật khẩu trình duyệt."], ans:0, exp:"Preview Window giúp kiểm tra khung hình và chuyển cảnh trước khi xuất."}
+];
+
+const TFQ = [
+  {title:"Câu 1 (Đ/S): Hệ điều hành & phần cứng máy tính", items:[
+    {t:"a) HĐH quản lý phần cứng/phần mềm, làm trung gian giao tiếp.", ans:true},
+    {t:"b) Nâng cấp RAM hoặc SSD giúp cải thiện hiệu năng khi chạy chậm.", ans:true},
+    {t:"c) HĐH di động có cấu trúc/chức năng hoàn toàn giống hệt PC.", ans:false},
+    {t:"d) ROM lưu dữ liệu tạm thời và mất hết khi tắt máy.", ans:false}
+  ]},
+  {title:"Câu 2 (Đ/S): Lưu trữ đám mây & tìm kiếm Internet", items:[
+    {t:"a) Google Drive, OneDrive hỗ trợ lưu trữ, đồng bộ, chia sẻ trực tuyến.", ans:true},
+    {t:"b) Quyền 'Commenter' cho phép sửa trực tiếp như 'Editor'.", ans:false},
+    {t:"c) Dấu ngoặc kép giúp tìm chính xác cụm từ theo thứ tự.", ans:true},
+    {t:"d) Dùng filetype:docx để lọc tệp Word trên Google.", ans:true}
+  ]},
+  {title:"Câu 3 (Đ/S): Xử lý ảnh & ảnh động với GIMP", items:[
+    {t:"a) Crop Tool dùng để xoay góc nghiêng tùy ý.", ans:false},
+    {t:"b) Cần Add Alpha Channel trước khi tách nền trong suốt.", ans:true},
+    {t:"c) Khi làm GIF, mỗi Layer đóng vai trò như một khung hình (frame).", ans:true},
+    {t:"d) Scale Tool dùng để phóng to/thu nhỏ lớp ảnh hoặc vùng chọn.", ans:true}
+  ]},
+  {title:"Câu 4 (Đ/S): Biên tập video trên phần mềm làm phim", items:[
+    {t:"a) Timeline chứa các Track sắp xếp video, ảnh, âm thanh theo thời gian.", ans:true},
+    {t:"b) Transitions tạo hiệu ứng chuyển tiếp giữa hai clip.", ans:true},
+    {t:"c) Định dạng .mp4 phổ biến và tối ưu để chia sẻ.", ans:true},
+    {t:"d) Phần mềm làm phim chỉ có 1 rãnh âm thanh, không thể thêm nhạc nền.", ans:false}
+  ]},
+  {title:"Câu 5 (Đ/S): An toàn thông tin & bảo mật tài khoản", items:[
+    {t:"a) Xác thực hai yếu tố (2FA) giúp tăng bảo mật tài khoản.", ans:true},
+    {t:"b) Email yêu cầu xác thực khẩn cấp qua link lạ cần cảnh giác.", ans:true},
+    {t:"c) Dùng mật khẩu ngày sinh giúp dễ nhớ và an toàn tuyệt đối.", ans:false},
+    {t:"d) Cập nhật bản vá bảo mật giúp giảm nguy cơ khai thác lỗ hổng.", ans:true}
+  ]},
+  {title:"Câu 6 (Đ/S): Quy trình dự án video quảng bá Hải Phòng", items:[
+    {t:"a) Nên tách nền ảnh tư liệu trước khi ghép vào khung cảnh.", ans:true},
+    {t:"b) Định dạng .jpg luôn giữ nền trong suốt khi xuất từ GIMP.", ans:false},
+    {t:"c) Cần chèn tiêu đề (Title) và cân bằng âm lượng nhạc nền.", ans:true},
+    {t:"d) Kiểm tra Preview trước khi xuất .mp4 giúp hạn chế lỗi.", ans:true}
+  ]}
+];
+
+const ALL_Q = [
+  ...MCQ.map((x,i)=>({type:'mcq', part:'PHẦN I • TRẮC NGHIỆM (25 CÂU)', pts:0.24, data:x, idx:i})),
+  ...TFQ.map((x,i)=>({type:'tf', part:'PHẦN II • ĐÚNG / SAI (6 CÂU)', pts:0.4, data:x, idx:i}))
+];
+
+let state = { name:'', cls:'', mode:'timed', step:0, score:0, combo:0, essayScore:0, timerId:null, timeLeft:30, tfAns:{} };
+const $ = id => document.getElementById(id);
+
+function updateHud() {
+  $('hudScore').textContent = state.score.toFixed(2).replace('.', ',') + ' điểm';
+  $('hudStep').textContent = state.step < ALL_Q.length ? `Câu ${state.step+1}/${ALL_Q.length}` : 'Tự luận / Xong';
+  $('progressBar').style.width = ((state.step / (ALL_Q.length + 1)) * 100) + '%';
+  $('qCombo').textContent = `🔥 Combo: ${state.combo}`;
+}
+
+function startTimer() {
+  clearInterval(state.timerId);
+  if (state.mode !== 'timed') { $('hudTimer').textContent = '∞ Tự luyện'; return; }
+  state.timeLeft = 30;
+  $('hudTimer').textContent = '⏱ 30s';
+  state.timerId = setInterval(() => {
+    state.timeLeft--;
+    $('hudTimer').textContent = `⏱ ${state.timeLeft}s`;
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerId);
+      const q = ALL_Q[state.step];
+      if (q.type === 'mcq') finishMcq(-1, q);
+      else finishTf(q);
+    }
+  }, 1000);
+}
+
+function renderQuestion() {
+  updateHud();
+  const q = ALL_Q[state.step];
+  $('qPart').textContent = q.part;
+  $('qFeedback').className = 'feedback';
+  $('qFeedback').textContent = '';
+  $('btnNext').classList.add('hidden');
+  $('btnSubmitTF').classList.add('hidden');
+  $('qContent').innerHTML = '';
+
+  if (q.type === 'mcq') {
+    $('qText').textContent = q.data.q;
+    const wrap = document.createElement('div');
+    wrap.className = 'opts';
+    q.data.opts.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = txt;
+      b.onclick = () => {
+        if (wrap.dataset.done) return;
+        wrap.dataset.done = '1';
+        clearInterval(state.timerId);
+        finishMcq(i, q, wrap);
+      };
+      wrap.appendChild(b);
+    });
+    $('qContent').appendChild(wrap);
+    startTimer();
+  } else {
+    $('qText').textContent = q.data.title;
+    state.tfAns = {};
+    q.data.items.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'tf-row';
+      row.innerHTML = `<div class="tf-text">${it.t}</div><div class="tf-btns"></div>`;
+      const btns = row.querySelector('.tf-btns');
+      const bt = document.createElement('button');
+      bt.className = 'tf-btn'; bt.textContent = 'Đúng';
+      const bf = document.createElement('button');
+      bf.className = 'tf-btn'; bf.textContent = 'Sai';
+      bt.onclick = () => { state.tfAns[i] = true; bt.className = 'tf-btn active-t'; bf.className = 'tf-btn'; };
+      bf.onclick = () => { state.tfAns[i] = false; bf.className = 'tf-btn active-f'; bt.className = 'tf-btn'; };
+      btns.append(bt, bf);
+      $('qContent').appendChild(row);
+    });
+    $('btnSubmitTF').classList.remove('hidden');
+    startTimer();
+  }
+}
+
+function finishMcq(chosen, q, wrap) {
+  const ok = chosen === q.data.ans;
+  if (wrap) {
+    [...wrap.children].forEach((b, i) => {
+      if (i === q.data.ans) b.classList.add('correct');
+      else if (i === chosen) b.classList.add('wrong');
+    });
+  }
+  if (ok) {
+    state.combo++;
+    const bonus = (state.mode === 'timed' && state.combo >= 3) ? 0.02 : 0;
+    state.score += q.pts + bonus;
+    playTone('ok');
+    $('qFeedback').className = 'feedback show ok';
+    $('qFeedback').textContent = `Chính xác! (+${(q.pts+bonus).toFixed(2).replace('.', ',')}đ) ${q.data.exp}`;
+  } else {
+    state.combo = 0;
+    playTone('bad');
+    $('qFeedback').className = 'feedback show bad';
+    $('qFeedback').textContent = `Chưa đúng. Đáp án: ${q.data.opts[q.data.ans]}. ${q.data.exp}`;
+  }
+  updateHud();
+  $('btnNext').classList.remove('hidden');
+}
+
+function finishTf(q) {
+  clearInterval(state.timerId);
+  $('btnSubmitTF').classList.add('hidden');
+  let right = 0;
+  q.data.items.forEach((it, i) => { if (state.tfAns[i] === it.ans) right++; });
+  const ratios = {0:0, 1:0.1, 2:0.25, 3:0.5, 4:1.0};
+  const pts = q.pts * (ratios[right] || 0);
+  state.score += pts;
+  if (right >= 3) { state.combo++; playTone('ok'); } else { state.combo = 0; playTone('bad'); }
+  $('qFeedback').className = 'feedback show ' + (right >= 3 ? 'ok' : 'bad');
+  $('qFeedback').textContent = `Đúng ${right}/4 ý (+${pts.toFixed(2).replace('.', ',')}đ). Đáp án: ${q.data.items.map((x,i)=>`${String.fromCharCode(97+i)})${x.ans?'Đ':'S'}`).join(', ')}.`;
+  updateHud();
+  $('btnNext').classList.remove('hidden');
+}
+
+$('btnStart').onclick = () => {
+  state.name = $('inpName').value.trim() || 'Học sinh';
+  state.cls = $('inpClass').value.trim() || '11';
+  state.mode = $('selMode').value;
+  state.step = 0; state.score = 0; state.combo = 0; state.essayScore = 0;
+  $('screenStart').classList.add('hidden');
+  $('screenResult').classList.add('hidden');
+  $('screenQuiz').classList.remove('hidden');
+  renderQuestion();
+};
+
+$('btnSubmitTF').onclick = () => finishTf(ALL_Q[state.step]);
+
+$('btnNext').onclick = () => {
+  state.step++;
+  if (state.step < ALL_Q.length) {
+    renderQuestion();
+  } else {
+    updateHud();
+    $('screenQuiz').classList.add('hidden');
+    $('screenEssay').classList.remove('hidden');
+  }
+};
+
+$('btnSampleEssay').onclick = () => {
+  $('essayText').value = `1. Phần mềm chính: GIMP (xử lý, tách nền ảnh) và CapCut/Video Editor (ghép clip, nhạc nền, xuất .mp4).
+2. GIMP: Mở ảnh -> Chuột phải Layer -> Add Alpha Channel -> Dùng Fuzzy Select/Free Select chọn nền -> Delete -> Xuất .png.
+3. Timeline: Tạo dự án -> Nhập tư liệu -> Kéo thả lên Timeline -> Chèn Title & Audio Track -> Thêm Transitions -> Export .mp4.`;
+};
+
+$('btnCheckEssay').onclick = () => {
+  const t = $('essayText').value.toLowerCase();
+  let pts = 0;
+  if (/gimp|photoshop|capcut|video editor|premiere/.test(t)) pts += 0.5;
+  if (/alpha|fuzzy|free select|tách nền|trong suốt/.test(t)) pts += 0.75;
+  if (/timeline|title|transitions|mp4|nhạc/.test(t)) pts += 0.75;
+  state.essayScore = Math.min(2.0, pts);
+  $('essayFeedback').className = 'feedback show ' + (state.essayScore >= 1.5 ? 'ok' : 'bad');
+  $('essayFeedback').textContent = `Điểm tự luận tạm tính: ${state.essayScore.toFixed(2).replace('.', ',')} / 2,0đ (GV chấm chi tiết theo đáp án).`;
+  $('btnFinish').classList.remove('hidden');
+};
+
+$('btnFinish').onclick = () => {
+  clearInterval(state.timerId);
+  const total = Math.min(10, state.score + state.essayScore);
+  $('screenEssay').classList.add('hidden');
+  $('screenResult').classList.remove('hidden');
+  $('progressBar').style.width = '100%';
+  $('resStudent').textContent = `${state.name} • Lớp ${state.cls}`;
+  $('resScore').textContent = `${total.toFixed(2).replace('.', ',')} / 10`;
+  $('resRank').textContent = total >= 8 ? '🌟 Giỏi' : total >= 6.5 ? '👍 Khá' : total >= 5 ? '📘 Đạt' : '💪 Cần ôn thêm';
+  $('resSummary').textContent = `TIN11-HK1 | ${state.name} | ${state.cls} | 25TN+6DS: ${state.score.toFixed(2)} | TL: ${state.essayScore.toFixed(2)} | Tổng: ${total.toFixed(2)}`;
+};
+
+$('btnCopy').onclick = () => {
+  navigator.clipboard?.writeText($('resSummary').textContent);
+  $('btnCopy').textContent = 'Đã sao chép ✓';
+};
+
+$('btnRestart').onclick = () => {
+  $('screenResult').classList.add('hidden');
+  $('screenStart').classList.remove('hidden');
+};
+</script>
+</body>
+</html>
